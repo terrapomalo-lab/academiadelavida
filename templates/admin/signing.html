@@ -2,9 +2,10 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='print.css') }}?v=3"></head><body>
 <div class="noprint">
   <p><a href="{{ url_for('admin_event') }}">← Natrag u administraciju</a> · <a href="{{ url_for('admin_dedications') }}">Izmjena posveta</a></p>
-  {% set q = '&nove=' ~ mode ~ ('&od=' ~ request.args.get('od') if request.args.get('od') else '') %}
+  {% set q = '&nove=' ~ mode ~ ('&od=' ~ request.args.get('od') if request.args.get('od') else '') ~ ('&po=narucitelj' if by_buyer else '') %}
+  {% set q0 = '&nove=' ~ mode ~ ('&od=' ~ request.args.get('od') if request.args.get('od') else '') %}
   <form method="get" class="filter">
-    <input type="hidden" name="ceduljice" value="{{ '1' if slips else '0' }}"><input type="hidden" name="placeno" value="{{ '1' if only_paid else '0' }}">
+    <input type="hidden" name="ceduljice" value="{{ '1' if slips else '0' }}"><input type="hidden" name="placeno" value="{{ '1' if only_paid else '0' }}">{% if by_buyer %}<input type="hidden" name="po" value="narucitelj">{% endif %}
     <p><strong>Što ispisati:</strong><br>
     <label><input type="radio" name="nove" value="1" {{ 'checked' if mode == '1' }}> samo NOVE – zaprimljene ili s izmijenjenom posvetom nakon:</label>
     <input type="datetime-local" name="od" value="{{ since.strftime('%Y-%m-%dT%H:%M') if since else '' }}">
@@ -18,6 +19,7 @@
     <a href="?ceduljice=1&placeno={{ '1' if only_paid else '0' }}{{ q }}">ceduljice za izrezati</a> ·
     <a href="?ceduljice={{ '1' if slips else '0' }}&placeno=0{{ q }}">plaćene i neplaćene</a> ·
     <a href="?ceduljice={{ '1' if slips else '0' }}&placeno=1{{ q }}">samo plaćene</a></p>
+  <p>Poredak: {% if by_buyer %}<a href="?ceduljice={{ '1' if slips else '0' }}&placeno={{ '1' if only_paid else '0' }}{{ q0 }}">po imenu za posvetu</a> · <strong>po naručitelju</strong>{% else %}<strong>po imenu za posvetu</strong> · <a href="?ceduljice={{ '1' if slips else '0' }}&placeno={{ '1' if only_paid else '0' }}{{ q0 }}&po=narucitelj">po naručitelju</a>{% endif %}</p>
   <p><button id="print-btn" type="button">Ispiši</button></p>
   <form method="post" action="{{ url_for('admin_signing_done') }}" class="done">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="upto" value="{{ upto }}">
@@ -28,8 +30,8 @@
 {% if not slips %}
 <h1>Potpisivanje knjiga POMALO{% if since %} – NOVE nakon {{ since.strftime('%d. %m. %Y. %H:%M') }}{% endif %}</h1>
 <p>Primjeraka: {{ rows|length }} (s posvetom: {{ rows|selectattr('ded')|list|length }}, bez posvete: {{ rows|rejectattr('ded')|list|length }})</p>
-<table><thead><tr><th>✓</th><th>Posveta (za koga)</th><th>Naručitelj</th><th>Broj</th><th>Kom.</th><th>Preuzimanje</th><th>Uplata</th><th>Zaprimljeno</th></tr></thead><tbody>
-{% for x in rows %}<tr><td class="box"></td><td>{% if x.ded %}<strong>{{ x.ded }}</strong>{% else %}<em>bez posvete</em>{% endif %}</td><td>{{ x.buyer }}</td><td>{{ x.ref }}</td><td>{{ x.nr }}</td><td>{{ x.how }}</td><td>{{ 'plaćeno' if x.paid else 'ČEKA UPLATU' }}</td><td>{{ x.created_dt.strftime('%d. %m. %H:%M') }}{% if since and x.edited_dt and x.edited_dt > since and x.created_dt <= since %}<br><strong>IZMIJENJENA POSVETA</strong>{% endif %}</td></tr>{% endfor %}
+<table><thead><tr><th>✓</th>{% if by_buyer %}<th>Naručitelj</th><th>Posveta (za koga)</th>{% else %}<th>Posveta (za koga)</th><th>Naručitelj</th>{% endif %}<th>Broj</th><th>Kom.</th><th>Preuzimanje</th><th>Uplata</th><th>Zaprimljeno</th></tr></thead><tbody>
+{% for x in rows %}<tr><td class="box"></td>{% set dd %}{% if x.ded %}<strong>{{ x.ded }}</strong>{% else %}<em>bez posvete</em>{% endif %}{% endset %}{% if by_buyer %}<td><strong>{{ x.buyer }}</strong></td><td>{{ dd }}</td>{% else %}<td>{{ dd }}</td><td>{{ x.buyer }}</td>{% endif %}<td>{{ x.ref }}</td><td>{{ x.nr }}</td><td>{{ x.how }}</td><td>{{ 'plaćeno' if x.paid else 'ČEKA UPLATU' }}</td><td>{{ x.created_dt.strftime('%d. %m. %H:%M') }}{% if since and x.edited_dt and x.edited_dt > since and x.created_dt <= since %}<br><strong>IZMIJENJENA POSVETA</strong>{% endif %}</td></tr>{% endfor %}
 </tbody></table>
 {% else %}
 <div class="slips">

@@ -867,7 +867,10 @@ def create_app(overrides=None):
         if mode == "1":
             since = _parse_since(request.args.get("od")) or (_ts(last["created_at"]) if last else None)
         rows = _signing_rows(con, only_paid, since)
-        return render_template("admin/signing.html", rows=rows, only_paid=only_paid, since=since,
+        by_buyer = request.args.get("po") == "narucitelj"
+        if by_buyer:
+            rows.sort(key=lambda x: (x["buyer"].lower(), x["ref"], x["nr"]))
+        return render_template("admin/signing.html", by_buyer=by_buyer, rows=rows, only_paid=only_paid, since=since,
                                last=_ts(last["created_at"]) if last else None, upto=DB.now_iso(),
                                slips=request.args.get("ceduljice") == "1", mode=mode)
 

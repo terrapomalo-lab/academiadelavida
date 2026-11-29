@@ -864,3 +864,17 @@ def test_dedication_page_backfills_old_book_orders(env):
     c.post("/admin/posvete", data={"csrf": tok, "kind": "book", "ded_id": did, "name": "Sibila"})
     s = c.get("/admin/potpisivanje?nove=0&ceduljice=1").get_data(as_text=True)
     assert "Sibila" in s and s.count('class="slip"') == 2
+
+
+def test_signing_sorted_by_buyer(env):
+    app, c, con = env
+    ev_setup(app)
+    c.post("/api/predstavljanje", data=ev_form(names=["Ana"], ime="Zvonko Zadnji", email="z@example.com"))
+    c.post("/api/predstavljanje", data=ev_form(names=["Zrinka"], ime="Ante Prvi", email="a@example.com"))
+    login(c)
+    b = c.get("/admin/potpisivanje?nove=0&po=narucitelj").get_data(as_text=True)
+    b = b[b.index("<tbody>"):]
+    assert b.index("Ante Prvi") < b.index("Zvonko Zadnji")
+    b = c.get("/admin/potpisivanje?nove=0").get_data(as_text=True)
+    b = b[b.index("<tbody>"):]
+    assert b.index("Zvonko Zadnji") < b.index("Ante Prvi")      # po posveti: Ana prije Zrinke
