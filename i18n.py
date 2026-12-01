@@ -137,7 +137,7 @@ T = {
                 ("Umjetnost kao dio sadržaja.", "Fotografije umjetnice Ane Vlahov i ilustracije dizajnerice Silvije Erdelić poručuju da umjetnost utječe na pažnju, doživljaj i zdravlje mozga."),
                 ("Znanstveno stručna potvrda.", "Recenzenti knjige su akademik Zvonko Kusić i akademik Davor Miličić.")],
   "book_specs": "Tvrdi uvez · 210 × 230 mm · 120 stranica u boji · Urednica i lektorica: Živa Škrgulja · Fotografije: Ana Vlahov · Ilustracije: Silvija Erdelić · Grafičko oblikovanje: Dejana Orešić",
-  "book_event": "Promocija knjige: 30. studenoga 2026., Hrvatska akademija znanosti i umjetnosti, Zagreb, uz prvu sjednicu Odbora za zdravlje mozga Razreda za medicinske znanosti HAZU-a.",
+  "book_event": "",
   "book_promo": "Knjiga POMALO na dar uz donaciju Akademiji",
   "book_about": "Academia de la Vida – akademija umijeća življenja.",
   "book_about_link": "Više o Akademiji",
