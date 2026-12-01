@@ -31,7 +31,7 @@ def decode(png_bytes):
 
 @pytest.fixture()
 def env(tmp_path):
-    app = create_app({"TESTING": True, "BOOK_OFFER_UNTIL": "2099-12-31", "DATA_DIR": tmp_path, "DB_PATH": tmp_path / "t.db", "BACKUP_DIR": tmp_path / "b",
+    app = create_app({"TESTING": True, "BOOK_OFFER_UNTIL": "2099-12-31", "BOOK_PRICE_CENTS": 3500, "BOOK_UNIT_CENTS": 3800, "BOOK_MAX_QTY": 5, "BOOK_DEDICATIONS": True, "DATA_DIR": tmp_path, "DB_PATH": tmp_path / "t.db", "BACKUP_DIR": tmp_path / "b",
                       "MAIL_SUPPRESS_SEND": True, "SESSION_COOKIE_SECURE": False, "BASE_URL": "https://academiadelavida.hr"})
     con = DB.connect(app.config["DB_PATH"])
     con.execute("INSERT INTO admins(username, pw_hash, created_at) VALUES ('tajnik', ?, 'x')",
@@ -509,7 +509,7 @@ def book_form(**kw):
 def test_book_order_flow(env):
     app, c, con = env
     html = c.get("/").get_data(as_text=True)
-    assert "Knjiga na dar uz donaciju" in html and "38,00 €" in html and "73,00 €" in html and "108,00 €" in html
+    assert "Knjiga na dar uz donaciju" in html and "38,00 €" in html
     assert "42,90" not in html and "39,90" not in html
     r = c.post("/api/knjiga", data=book_form(kolicina="2", iznos="50"))
     assert r.status_code == 400 and "err_book_amount" in r.json["errors"]
@@ -744,7 +744,7 @@ def test_book_dedications_and_codes(env):
     for u in ("/en/", "/en/book"):
         h = c.get(u).get_data(as_text=True)
         assert "€38.00" in h and "42.90" not in h, u
-    assert "€73.00" in c.get("/en/book").get_data(as_text=True)
+    assert "One donation covers one book" in c.get("/en/book").get_data(as_text=True)
 
 
 def test_event_seating_note(env):
@@ -880,9 +880,24 @@ def test_signing_sorted_by_buyer(env):
     assert b.index("Zvonko Zadnji") < b.index("Ante Prvi")      # po posveti: Ana prije Zrinke
 
 
-def test_book_offer_closed_by_default_config():
+def test_book_offer_from_december_defaults(tmp_path):
+    """Od 1. 12. 2026.: 43 € (40 + 3 dostava), jedna knjiga, bez posvete, bez roka."""
     from config import Config
-    import services as S
-    from datetime import date
-    assert not S.book_offer_active({"BOOK_OFFER_UNTIL": Config.BOOK_OFFER_UNTIL}, date(2026, 12, 1))
-    assert S.book_offer_active({"BOOK_OFFER_UNTIL": Config.BOOK_OFFER_UNTIL}, date(2026, 11, 30))
+    from werkzeug.datastructures import MultiDict
+    assert (Config.BOOK_PRICE_CENTS, Config.BOOK_SHIP_CENTS, Config.BOOK_UNIT_CENTS) == (4000, 300, 4300)
+    assert Config.BOOK_MAX_QTY == 1 and Config.BOOK_DEDICATIONS is False
+    app = create_app({"TESTING": True, "DATA_DIR": tmp_path, "DB_PATH": tmp_path / "t.db", "BACKUP_DIR": tmp_path / "b",
+                      "MAIL_SUPPRESS_SEND": True, "SECRET_KEY": "x" * 32})
+    c = app.test_client()
+    h = c.get("/knjiga").get_data(as_text=True)
+    assert "43,00" in h and "b-deds" not in h and 'name="kolicina" value="1"' in h and "{until}" not in h and "{unit}" not in h
+    i = c.get("/").get_data(as_text=True)
+    assert "Knjiga POMALO na dar uz donaciju Akademiji" in i and "{until}" not in i
+    f = MultiDict(book_form(kolicina="1", iznos="43,00")); f.add("posveta", "Netko")
+    assert c.post("/api/knjiga", data=f).status_code == 200
+    import db as DB
+    con = DB.connect(tmp_path / "t.db")
+    assert con.execute("SELECT name FROM book_dedications").fetchall() in ([], [("",)]) or \
+        all(r[0] == "" for r in con.execute("SELECT name FROM book_dedications"))
+    f = MultiDict(book_form(kolicina="1", iznos="38,00"))
+    assert c.post("/api/knjiga", data=f).status_code == 400

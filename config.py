@@ -51,12 +51,13 @@ class Config:
     # Prazno = sve prijave po ovoj odluci. (Datum se upisuje samo ako bi starije prijave trebale plaćati po staroj cijeni.)
     FEES_V2_FROM = _env("ADV_FEES_V2_FROM", "")
     # Knjiga na dar uz donaciju (35 € + 3 € dostava BOX NOW), vrijedi do uključivo navedenog datuma
-    BOOK_OFFER_UNTIL = _env("ADV_BOOK_OFFER_UNTIL", "2026-11-30")
-    BOOK_PRICE_CENTS = 3500       # knjiga
+    BOOK_OFFER_UNTIL = _env("ADV_BOOK_OFFER_UNTIL", "2099-12-31")   # od 1. 12. 2026. bez roka
+    BOOK_PRICE_CENTS = 4000       # knjiga
     BOOK_SHIP_CENTS = 300         # dostava BOX NOW po paketu
     BOOK_PER_PARCEL = 3           # do 3 knjige u jednom paketu (jedna dostava)
-    BOOK_UNIT_CENTS = BOOK_PRICE_CENTS + BOOK_SHIP_CENTS   # najmanja donacija za 1 knjigu (38,00 €)
-    BOOK_MAX_QTY = 5
+    BOOK_UNIT_CENTS = BOOK_PRICE_CENTS + BOOK_SHIP_CENTS   # najmanja donacija za 1 knjigu (43,00 €)
+    BOOK_MAX_QTY = 1              # od 1. 12. 2026.: jedna knjiga po donaciji
+    BOOK_DEDICATIONS = False      # od 1. 12. 2026.: bez posvete
     BOOK_COVER = "img/knjiga-naslovnica.jpg"
     # Predstavljanje knjige POMALO (prijave na /predstavljanje)
     EVENT = {

@@ -143,7 +143,7 @@
         f.appendChild(lab); f.appendChild(inp); deds.appendChild(f);
       }
     };
-    qty.addEventListener("change", function () {
+    if (qty) qty.addEventListener("change", function () {
       amt.value = fmtc(minFor(+qty.value));
       drawDeds();
     });

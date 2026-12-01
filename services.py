@@ -702,7 +702,7 @@ def validate_book(form, cfg, lang):
         errs.append("err_book_amount")
     if not form.get("privatnost"):
         errs.append("err_privacy")
-    raw = form.getlist("posveta") if hasattr(form, "getlist") else []
+    raw = form.getlist("posveta") if hasattr(form, "getlist") and cfg.get("BOOK_DEDICATIONS", True) else []
     d["dedications"] = ([" ".join(n.split())[:80] for n in raw] + [""] * d["qty"])[:d["qty"]]
     return d, errs
 
