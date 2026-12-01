@@ -31,7 +31,7 @@ def decode(png_bytes):
 
 @pytest.fixture()
 def env(tmp_path):
-    app = create_app({"TESTING": True, "DATA_DIR": tmp_path, "DB_PATH": tmp_path / "t.db", "BACKUP_DIR": tmp_path / "b",
+    app = create_app({"TESTING": True, "BOOK_OFFER_UNTIL": "2099-12-31", "DATA_DIR": tmp_path, "DB_PATH": tmp_path / "t.db", "BACKUP_DIR": tmp_path / "b",
                       "MAIL_SUPPRESS_SEND": True, "SESSION_COOKIE_SECURE": False, "BASE_URL": "https://academiadelavida.hr"})
     con = DB.connect(app.config["DB_PATH"])
     con.execute("INSERT INTO admins(username, pw_hash, created_at) VALUES ('tajnik', ?, 'x')",
@@ -878,3 +878,11 @@ def test_signing_sorted_by_buyer(env):
     b = c.get("/admin/potpisivanje?nove=0").get_data(as_text=True)
     b = b[b.index("<tbody>"):]
     assert b.index("Zvonko Zadnji") < b.index("Ante Prvi")      # po posveti: Ana prije Zrinke
+
+
+def test_book_offer_closed_by_default_config():
+    from config import Config
+    import services as S
+    from datetime import date
+    assert not S.book_offer_active({"BOOK_OFFER_UNTIL": Config.BOOK_OFFER_UNTIL}, date(2026, 12, 1))
+    assert S.book_offer_active({"BOOK_OFFER_UNTIL": Config.BOOK_OFFER_UNTIL}, date(2026, 11, 30))

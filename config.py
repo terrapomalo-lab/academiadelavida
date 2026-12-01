@@ -51,7 +51,7 @@ class Config:
     # Prazno = sve prijave po ovoj odluci. (Datum se upisuje samo ako bi starije prijave trebale plaćati po staroj cijeni.)
     FEES_V2_FROM = _env("ADV_FEES_V2_FROM", "")
     # Knjiga na dar uz donaciju (35 € + 3 € dostava BOX NOW), vrijedi do uključivo navedenog datuma
-    BOOK_OFFER_UNTIL = _env("ADV_BOOK_OFFER_UNTIL", "2026-12-31")
+    BOOK_OFFER_UNTIL = _env("ADV_BOOK_OFFER_UNTIL", "2026-11-30")
     BOOK_PRICE_CENTS = 3500       # knjiga
     BOOK_SHIP_CENTS = 300         # dostava BOX NOW po paketu
     BOOK_PER_PARCEL = 3           # do 3 knjige u jednom paketu (jedna dostava)
